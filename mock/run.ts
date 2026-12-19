@@ -1,0 +1,31 @@
+import { startMockArr } from './arr.ts';
+import { startMockNewznab } from './newznab.ts';
+import { startMockNntp } from './nntp.ts';
+import { startMockNzbget } from './nzbget.ts';
+import { startMockSab } from './sab.ts';
+
+const sab = startMockSab(18080);
+const nzbget = startMockNzbget(16789);
+// Ports next to the real defaults (7878, 8989); the dev hub runs on 7676.
+startMockArr(17878, 'radarr', [sab.sim, nzbget.sim]);
+startMockArr(18989, 'sonarr', [sab.sim, nzbget.sim]);
+startMockArr(17879, 'radarr', [sab.sim, nzbget.sim], { authDisabled: true, apiKey: 'c0ffee00c0ffee00c0ffee00c0ffee00' });
+startMockNewznab(18090, { title: 'Mock Indexer' });
+startMockNntp(11119);
+startMockNntp(11120, { noOver: true, noXpat: true });
+startMockNntp(11121, { noOver: true, noOverReply: '502 Unrecognized command', noXpat: true });
+startMockNntp(11122, { idleTimeoutMs: 1500, dropEveryOver: 3 });
+startMockNntp(11123, { hangUpOn: ['OVER', 'HDR', 'XPAT'] });
+startMockNewznab(18091, { title: 'Mock Hydra', apiKey: 'mock-hydra-key', every: 2, variant: 1 });
+console.log('mock SABnzbd  http://127.0.0.1:18080  apikey=mock-sab-key');
+console.log('mock NZBGet   http://127.0.0.1:16789  nzbget / tegbzn6789');
+console.log('mock Radarr   http://127.0.0.1:17878  apikey=a1b2c3d4e5f60718293a4b5c6d7e8f90  login mock / mock-pass');
+console.log('mock Sonarr   http://127.0.0.1:18989  apikey=f0e1d2c3b4a5968778695a4b3c2d1e0f  login mock / mock-pass');
+console.log('mock Radarr   http://127.0.0.1:17879  same, authentication off for local addresses');
+console.log('mock indexer  http://127.0.0.1:18090  apikey=mock-indexer-key   (Newznab)');
+console.log('mock indexer  http://127.0.0.1:18091  apikey=mock-hydra-key     (Newznab, overlaps the first)');
+console.log('mock NNTP     127.0.0.1:11119 (plain, no TLS)  mock / mock-pass');
+console.log('mock NNTP     127.0.0.1:11120 same, without OVER (XHDR fallback), no XPAT');
+console.log('mock NNTP     127.0.0.1:11121 same, OVER refused with 502 instead of 500');
+console.log('mock NNTP     127.0.0.1:11122 same, hangs up after 1.5 s idle and drops every 3rd OVER');
+console.log('mock NNTP     127.0.0.1:11123 same, "400 Unrecognized command" and a hang-up on OVER, HDR and XPAT (like NewsgroupDirect)');

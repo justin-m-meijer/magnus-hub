@@ -1,0 +1,17 @@
+# Magnus hub: keeps NZB Magnus's Live Activities updating while the app is closed, and sends search alerts.
+# Put this file in a folder of its own and run `docker compose up -d` there. See README.md.
+services:
+  magnus-hub:
+    image: ghcr.io/justin-m-meijer/magnus-hub:latest
+    container_name: magnus-hub
+    restart: unless-stopped
+    ports:
+      - "7676:7676"
+    volumes:
+      - ./data:/data
+    environment:
+      # The token you enter in Magnus (Servers → Live Activities → Hub). Magnus can make one for you.
+      MAGNUS_TOKEN: change-me
+      # Optional: who owns ./data, as on Unraid (99/100) or Synology.
+      # PUID: "1000"
+      # PGID: "1000"

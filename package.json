@@ -1,0 +1,31 @@
+{
+  "name": "nzb-magnus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A modern, unified controller for SABnzbd and NZBGet",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "tsx watch server/index.ts",
+    "dev:mock": "concurrently -k -n mock,hub -c gray,blue \"tsx mock/run.ts\" \"MAGNUS_DEMO=1 MAGNUS_TOKEN=devtoken tsx watch server/index.ts\"",
+    "build": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/server.mjs",
+    "start": "node dist/server.mjs",
+    "mock": "tsx mock/run.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^5.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT"
+}
