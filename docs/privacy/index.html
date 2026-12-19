@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy · Magnus NZB</title><style>
+:root{--paper:#F7F5EF;--ink:#14323F;--muted:#5d727b;--slate:#24566C;--deep:#173D4E;--sand:#E6D9BE}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Figtree,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
+header{background:linear-gradient(150deg,var(--slate),var(--deep));color:var(--paper);padding:56px 20px 64px;position:relative;overflow:hidden}
+header:before,header:after{content:"";position:absolute;border-radius:50%;opacity:.08;background:var(--sand)}
+header:before{width:520px;height:520px;right:-160px;top:-220px}header:after{width:340px;height:340px;left:-120px;bottom:-200px;background:#9fc7c0}
+.wrap{max-width:760px;margin:0 auto;position:relative}
+.lang{position:absolute;right:0;top:-36px;font-size:14px}.lang a{color:var(--paper);opacity:.8}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 0 12px;font-weight:650;letter-spacing:-.01em}
+header p{font-size:19px;margin:0;opacity:.92;max-width:620px}
+main{padding:8px 20px 64px}section{margin:36px 0}
+h2{font-size:24px;margin:0 0 12px;font-weight:650}h3{font-size:18px;margin:20px 0 6px}
+.card{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(20,50,63,.06),0 8px 24px rgba(20,50,63,.06)}
+ol,ul{padding-left:22px}li{margin:6px 0}
+pre{background:#0f2b37;color:#e9f1ee;border-radius:14px;padding:16px;overflow:auto;font-size:13.5px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}p code,li code{background:#ebe6da;padding:1px 6px;border-radius:6px}
+.note{color:var(--muted);font-size:15px}
+details{border-top:1px solid #e7e1d4;padding:12px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 40px}a{color:var(--slate)}
+</style></head>
+<body><header><div class="wrap"><div class="lang"><a href="../nl/privacy/">Nederlands</a></div><h1>Privacy policy</h1><p>Magnus NZB collects nothing about you.</p></div></header>
+<main><div class="wrap"><section><div class="card">
+<p><strong>Magnus NZB collects nothing about you.</strong> No analytics, no crash reporting, no advertising, no tracking and no account of ours. The app talks directly from your device to the servers, indexers and news server you add.</p>
+<h2>What is stored, and where</h2>
+<ul>
+<li><strong>Your servers, indexers and Usenet providers</strong>, with their addresses, API keys and passwords, are stored in the Keychain on your device. If you turn on <em>Sync via iCloud Keychain</em>, they sync end-to-end encrypted through Apple's iCloud Keychain to your other devices. The developer cannot read them.</li>
+<li><strong>Your settings</strong>, favourite newsgroups, saved searches and cart are stored on your device only.</li>
+<li><strong>What you search for and download</strong> goes only to your own servers, indexers, news server and, if you add them, your own Radarr and Sonarr. Their privacy terms apply to what they log.</li>
+</ul>
+<h2>Live Activities and the push service (Magnus Pro)</h2>
+<p>With Magnus Pro and the Magnus hub on your own network, a Live Activity keeps updating while the app is closed. The hub sends each update through our push service, a small server on Cloudflare Workers, which passes it to Apple's push service (APNs).</p>
+<ul>
+<li><strong>An update contains</strong> the Live Activity's push token and what the Live Activity shows: the name of the download or queue, its progress, speed, time left and status. The push service passes it on and does not store it.</li>
+<li><strong>To check that Pro is active</strong>, the app sends Apple's signed record of your purchase to the push service once. It keeps the purchase's transaction number, the product and its expiry date, so it can accept updates while Pro is valid and for seven days after (a one-time purchase stays valid unless it is refunded). It receives no name, Apple Account or payment details.</li>
+<li><strong>Cloudflare</strong> runs the push service and keeps short-lived request logs (time, IP address, status) for a few days, under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>. Apple delivers the updates under <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple's privacy policy</a>.</li>
+<li><strong>Notifications without a hub</strong>: when you turn them on, your SABnzbd or NZBGet server gets its own address at the push service and calls it when a download finishes or fails. That address carries, encrypted, your purchase, your device's push token and the server's name; the push service stores nothing for it. The notification (the download's name and whether it finished or failed) is passed to Apple and not kept.</li>
+<li>Without Pro, nothing goes through the push service: a Live Activity then updates only while Magnus is open, and there are no notifications.</li>
+</ul>
+<h2>Covers (Magnus Pro, off by default)</h2>
+<p>If you turn on covers, Magnus looks up the title of a download (for example "Sintel 2010", never the full release name or your server) at <a href="https://www.tvmaze.com/" rel="noopener">TVmaze</a> for series, and at <a href="https://www.themoviedb.org/" rel="noopener">TMDB</a> for films with your own TMDB key. Their privacy terms apply. The covers are saved on your device.</p>
+<h2>Purchases</h2>
+<p>Magnus Pro is sold through the App Store. Apple handles the payment; the developer receives no personal details about it.</p>
+<h2>Children</h2>
+<p>Magnus NZB collects no personal information from anyone, of any age.</p>
+<h2>Changes</h2>
+<p>If this policy ever changes, the new version will appear at this address. Last updated: 17 December 2026.</p>
+<h2>Contact</h2>
+<p>Magnus NZB is published by Jumpstart Media, the Netherlands (Chamber of Commerce 42203960), which is responsible for this policy.</p>
+<p>Questions about privacy, or anything else: <a href="mailto:support@jumpstartmedia.nl">support@jumpstartmedia.nl</a></p>
+</div></section></div></main><footer>Magnus NZB by Jumpstart Media · <a href="../support/">Support</a> · <a href="../">Magnus hub</a></footer></body></html>

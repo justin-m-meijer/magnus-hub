@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support · Magnus NZB</title><style>
+:root{--paper:#F7F5EF;--ink:#14323F;--muted:#5d727b;--slate:#24566C;--deep:#173D4E;--sand:#E6D9BE}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Figtree,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
+header{background:linear-gradient(150deg,var(--slate),var(--deep));color:var(--paper);padding:56px 20px 64px;position:relative;overflow:hidden}
+header:before,header:after{content:"";position:absolute;border-radius:50%;opacity:.08;background:var(--sand)}
+header:before{width:520px;height:520px;right:-160px;top:-220px}header:after{width:340px;height:340px;left:-120px;bottom:-200px;background:#9fc7c0}
+.wrap{max-width:760px;margin:0 auto;position:relative}
+.lang{position:absolute;right:0;top:-36px;font-size:14px}.lang a{color:var(--paper);opacity:.8}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 0 12px;font-weight:650;letter-spacing:-.01em}
+header p{font-size:19px;margin:0;opacity:.92;max-width:620px}
+main{padding:8px 20px 64px}section{margin:36px 0}
+h2{font-size:24px;margin:0 0 12px;font-weight:650}h3{font-size:18px;margin:20px 0 6px}
+.card{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 1px 2px rgba(20,50,63,.06),0 8px 24px rgba(20,50,63,.06)}
+ol,ul{padding-left:22px}li{margin:6px 0}
+pre{background:#0f2b37;color:#e9f1ee;border-radius:14px;padding:16px;overflow:auto;font-size:13.5px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}p code,li code{background:#ebe6da;padding:1px 6px;border-radius:6px}
+.note{color:var(--muted);font-size:15px}
+details{border-top:1px solid #e7e1d4;padding:12px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 40px}a{color:var(--slate)}
+</style></head>
+<body><header><div class="wrap"><div class="lang"><a href="../nl/support/">Nederlands</a></div><h1>Support</h1><p>Getting started, common questions and how to reach us.</p></div></header>
+<main><div class="wrap"><section><div class="card">
+<h2>Getting started</h2>
+<ol>
+<li>Open Magnus and add a server: choose SABnzbd or NZBGet, then enter its address (for example <code>http://192.168.1.20:8080</code>) and its API key (SABnzbd: Config → General) or username and password (NZBGet: Settings → Security). <strong>Test</strong> checks the connection before you save.</li>
+<li>Optional: add a Newznab indexer (NZBHydra2 and Prowlarr work too, with their Newznab address and API key) to search for releases.</li>
+<li>Optional: add your Usenet provider to browse newsgroups and search them on the news server itself. Magnus reads headers only; your download server fetches the articles.</li>
+</ol>
+<h2>Common questions</h2>
+<h3>Magnus can't reach my server</h3>
+<p>Check that your iPhone or iPad is on the same network as the server, and that Magnus may use the local network (Settings → Apps → Magnus → Local Network). Away from home, the server needs an address that is reachable from outside, such as a reverse proxy or a VPN like Tailscale.</p>
+<h3>It says "Wrong API key" or "Wrong username, password or API key"</h3>
+<p>Copy the API key again from SABnzbd under Config → General, or check the username and password under Settings → Security in NZBGet.</p>
+<h3>The news server keeps dropping the connection</h3>
+<p>Most providers limit how many connections one account may have at the same time. If SABnzbd or NZBGet downloads on the same account, lower <strong>Connections</strong> for the provider in Magnus (Servers → your provider) so both fit.</p>
+<h3>What does Magnus Pro add?</h3>
+<p>Magnus is free with one download server: the queue, search, Browse, statistics on the timeline and a Live Activity while the app is open. Magnus Pro adds more servers, the cart, newsgroups, Radarr and Sonarr, all colour themes, Shortcuts and the availability check. A subscription (monthly or yearly) also adds notifications when a download finishes or fails, Live Activities that keep updating while the app is closed, and alerts for saved searches; those need the Magnus hub on your own network or notifications from your own server. The one-time purchase unlocks everything except these.</p>
+<h3>I bought Pro but it doesn't show</h3>
+<p>Open Servers → Magnus Pro and tap <strong>Restore Subscription</strong>. Use the same Apple Account you bought it with. Subscriptions are managed in Settings → your name → Subscriptions.</p>
+<h3>My servers aren't on my other device</h3>
+<p>Turn on <strong>Sync via iCloud Keychain</strong> under Servers → Other Devices on both devices, and make sure iCloud Keychain is on in Settings. The other device offers the servers; it never adds them by itself.</p>
+<h2>Getting in touch</h2>
+<p>Bugs, questions and ideas: <a href="mailto:support@jumpstartmedia.nl">support@jumpstartmedia.nl</a>. Please say which device you use, and whether it is about SABnzbd, NZBGet or the news server. Never send your API keys or passwords.</p>
+</div></section></div></main><footer>Magnus NZB by Jumpstart Media · <a href="../privacy/">Privacy policy</a> · <a href="../">Magnus hub</a></footer></body></html>
