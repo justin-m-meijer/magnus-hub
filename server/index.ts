@@ -11,11 +11,12 @@ import { createAdapter, Hub } from './hub.ts';
 import { load, mergeServer, newServer, save, toPublic } from './config.ts';
 import { LiveActivityManager, type RegistrationRequest } from './live-activities.ts';
 import { Notifier } from './notifications.ts';
+import { AutoCart } from './autocart.ts';
 import { sinkFromEnv, SwitchableSink } from './push.ts';
 
 const PORT = Number(process.env.MAGNUS_PORT ?? 7676);
 const HOST = process.env.MAGNUS_HOST ?? '127.0.0.1';
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 const cfg = await load();
 
@@ -34,6 +35,8 @@ const envSink = !!(process.env.MAGNUS_RELAY_URL || process.env.APNS_KEY_PATH);
 const activities = new LiveActivityManager(hub, cfg, sink);
 const notifier = new Notifier(hub, cfg, sink);
 notifier.scheduleSearches(30_000);
+const autocart = new AutoCart(cfg, sink, () => hub.snapshot());
+autocart.schedule(45_000);
 
 const app = new Hono();
 
@@ -175,6 +178,30 @@ app.delete('/api/devices/:deviceId', (c) => {
   return c.body(null, 204);
 });
 
+// ---------- automatic cart (Magnus Pro, 1.3) ----------
+// Body: {token?, searches: [{id, name, query, categories, indexers: [{id, name, url, apiKey}], filter}], cart: [{key, title}], seen?: [key]}
+app.put('/api/autocart/:deviceId', async (c) => {
+  try {
+    const d = autocart.sync(c.req.param('deviceId'), await c.req.json());
+    return c.json({ ok: true, searches: d.searches.length, pending: d.pending.length, push: !!d.token && sink.name !== 'memory' });
+  } catch (e) {
+    return c.json({ error: (e as Error).message }, 400);
+  }
+});
+
+app.get('/api/autocart/:deviceId/pending', (c) => c.json({ pending: autocart.pending(c.req.param('deviceId')) }));
+
+app.post('/api/autocart/:deviceId/ack', async (c) => {
+  const b: any = await c.req.json().catch(() => ({}));
+  autocart.ack(c.req.param('deviceId'), Array.isArray(b?.keys) ? b.keys : []);
+  return c.body(null, 204);
+});
+
+app.delete('/api/autocart/:deviceId', (c) => {
+  autocart.unregister(c.req.param('deviceId'));
+  return c.body(null, 204);
+});
+
 // ---------- push relay (set by the app after a purchase) ----------
 app.get('/api/relay', (c) => c.json({ sink: sink.name, url: cfg.relay?.url ?? null, fromEnvironment: envSink }));
 
@@ -208,4 +235,4 @@ serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) => {
   console.log(`  API token: ${cfg.token}`);
 });
 
-for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => { hub.stop(); notifier.stop(); process.exit(0); });
+for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => { hub.stop(); notifier.stop(); autocart.stop(); process.exit(0); });

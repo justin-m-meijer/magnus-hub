@@ -59,6 +59,7 @@ Node.js 22: `npm ci && npm run build && MAGNUS_HOST=0.0.0.0 MAGNUS_TOKEN=… npm
 | `MAGNUS_PORT` | `7676` | Port of the hub |
 | `MAGNUS_DATA` | `/data` | Where it keeps its settings (servers, Live Activities, push key) |
 | `PUID` / `PGID` | `1000` | Owner of the data folder and the process |
+| `MAGNUS_AUTOCART_MINUTES` | `30` | How often the automatic cart asks your indexers per saved search |
 
 Find a generated token with `docker logs magnus-hub`.
 
@@ -76,7 +77,8 @@ Find a generated token with `docker logs magnus-hub`.
 ## Privacy
 
 The hub runs on your network and talks to your own SABnzbd and NZBGet. It stores their addresses and API keys in its
-data folder. Pushes go to Apple through the NZB Magnus push service and contain only what the Live Activity or alert
+data folder (readable only by the hub's user). For saved-search alerts and the automatic cart, Magnus also gives it
+your indexers' addresses and API keys; the hub uses them only to ask those indexers and never logs them. Pushes go to Apple through the NZB Magnus push service and contain only what the Live Activity or alert
 shows (a download's name, progress and speed); nothing else leaves your network.
 
 ## Development
@@ -88,7 +90,8 @@ Node 22 + TypeScript + Hono.
 * `npm run dev:mock`: mocks plus the hub on :7676 (token `devtoken`)
 
 API: `GET /api/health`, `GET /api/snapshot`, `GET /api/events` (SSE), `GET|POST|PATCH|DELETE /api/servers`,
-`POST /api/servers/:id/action`, `POST|DELETE /api/live-activities`, `PUT /api/devices/:id`, `GET|PUT /api/relay`.
+`POST /api/servers/:id/action`, `POST|DELETE /api/live-activities`, `PUT /api/devices/:id`, `GET|PUT /api/relay`,
+`PUT|DELETE /api/autocart/:id`, `GET /api/autocart/:id/pending`, `POST /api/autocart/:id/ack`.
 Auth is `Authorization: Bearer <token>`.
 
 ## License

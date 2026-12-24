@@ -8,7 +8,7 @@ import type { Sim } from './sim.ts';
 export type ArrKind = 'radarr' | 'sonarr';
 export interface MockArrOptions { apiKey?: string; user?: string; pass?: string; authDisabled?: boolean }
 
-interface Media { id: number; title: string; year: number; color: [number, number, number]; match?: string; hasFile: boolean; monitored: boolean; inLibrary: boolean; tmdbId?: number; tvdbId?: number; imdbId?: string; digital?: number }
+interface Media { id: number; title: string; year: number; color: [number, number, number]; match?: string; hasFile: boolean; monitored: boolean; inLibrary: boolean; tmdbId?: number; tvdbId?: number; imdbId?: string; digital?: number; profile?: number; seasonsOff?: number[] }
 interface Episode { id: number; seriesId: number; season: number; episode: number; title: string; air: number; hasFile: boolean; match?: string }
 
 const day = 86_400_000;
@@ -75,14 +75,19 @@ export function startMockArr(port: number, kind: ArrKind, sims: Sim[], opts: Moc
 
   // Downloads Radarr/Sonarr "sent" (by name), and what happened after.
   const blocked = new Set<string>(); // download ids taken out of the queue with blocklist
-  const commands: { id: number; name: string; ids: number[] }[] = [];
+  const commands: { id: number; name: string; ids: number[]; at: number; found: boolean }[] = [];
   let nextId = 900;
 
   const images = (m: Media) => [{ coverType: 'poster', url: `/MediaCover/${m.id || 9000 + (m.tmdbId ?? m.tvdbId ?? 0) % 1000}/poster.jpg?lastWrite=1`, remoteUrl: '' }];
-  const movieJson = (m: Media) => ({ id: m.id, title: m.title, year: m.year, hasFile: m.hasFile, monitored: m.monitored, isAvailable: !m.digital, tmdbId: m.tmdbId, imdbId: m.imdbId, digitalRelease: m.digital ? new Date(m.digital).toISOString() : undefined, images: images(m), overview: `${m.title} is an open movie by the Blender Studio.`, sizeOnDisk: m.hasFile ? 2.1e9 : 0, qualityProfileId: 1, rootFolderPath: '/data/movies' });
+  const movieJson = (m: Media) => ({ id: m.id, title: m.title, year: m.year, hasFile: m.hasFile, monitored: m.monitored, isAvailable: !m.digital, tmdbId: m.tmdbId, imdbId: m.imdbId, digitalRelease: m.digital ? new Date(m.digital).toISOString() : undefined, images: images(m), overview: `${m.title} is an open movie by the Blender Studio.`, sizeOnDisk: m.hasFile ? 2.1e9 : 0, qualityProfileId: m.profile ?? 1, rootFolderPath: '/data/movies',
+    runtime: 8 + (m.id * 3) % 10, genres: ['Animation', 'Short', 'Fantasy'], certification: 'PG', studio: 'Blender Studio', inCinemas: new Date(Date.UTC(m.year, 2, 10)).toISOString(),
+    ratings: { imdb: { value: 6 + (m.id % 4) * 0.45, votes: 2000 }, tmdb: { value: 6.2 + (m.id % 3) * 0.4, votes: 200 }, rottenTomatoes: { value: 70 + m.id * 3, votes: 0 } },
+    ...(m.hasFile ? { movieFile: { size: 2.1e9, quality: { quality: { name: 'WEBDL-1080p' } } } } : {}) });
   const seriesJson = (m: Media) => {
     const eps = episodes.filter((e) => e.seriesId === m.id && e.air < now);
-    return { id: m.id, title: m.title, year: m.year, monitored: m.monitored, tvdbId: m.tvdbId, images: images(m), overview: `${m.title}, an open series.`, statistics: { episodeCount: eps.length, episodeFileCount: eps.filter((e) => e.hasFile).length, totalEpisodeCount: eps.length }, seasons: [{ seasonNumber: 1, monitored: true }], qualityProfileId: 1, rootFolderPath: '/data/tv' };
+    return { id: m.id, title: m.title, year: m.year, monitored: m.monitored, tvdbId: m.tvdbId, images: images(m), overview: `${m.title}, an open series.`, statistics: { episodeCount: eps.length, episodeFileCount: eps.filter((e) => e.hasFile).length, totalEpisodeCount: eps.length }, seasons: [...new Set(episodes.filter((e) => e.seriesId === m.id).map((e) => e.season))].map((n) => { const se = eps.filter((e) => e.season === n); return { seasonNumber: n, monitored: m.seasonsOff?.includes(n) ? false : true, statistics: { episodeCount: se.length, episodeFileCount: se.filter((e) => e.hasFile).length } }; }),
+      qualityProfileId: m.profile ?? 1, rootFolderPath: '/data/tv', network: 'Blender Studio', runtime: 3, genres: ['Animation', 'Comedy'], ratings: { value: 7.6, votes: 120 },
+      firstAired: new Date(Date.UTC(m.year, 0, 15)).toISOString() };
   };
   const episodeJson = (e: Episode) => ({ id: e.id, seriesId: e.seriesId, seasonNumber: e.season, episodeNumber: e.episode, title: e.title, airDateUtc: new Date(e.air).toISOString(), hasFile: e.hasFile, monitored: true });
 
@@ -239,13 +244,90 @@ export function startMockArr(port: number, kind: ArrKind, sims: Sim[], opts: Moc
     if (path === '/command' && req.method === 'POST') {
       const b = JSON.parse(await body(req));
       const ids: number[] = b.movieIds ?? b.episodeIds ?? [];
-      const c = { id: ++nextId, name: String(b.name), ids };
+      // Sintel, Big Buck Bunny and series searches find something; the others don't (to show both answers).
+      const found = b.name !== 'MoviesSearch' || ids.some((id) => media.find((y) => y.id === id)?.match);
+      const c = { id: ++nextId, name: String(b.name), ids, at: Date.now(), found };
       commands.push(c);
-      if (b.name === 'MoviesSearch') for (const id of ids) { const x = media.find((y) => y.id === id); if (x && !x.hasFile) grab(x); }
+      if ((b.name === 'SeriesSearch' || b.name === 'SeasonSearch') && b.seriesId) {
+        const e = episodes.find((y) => y.seriesId === b.seriesId && !y.hasFile && y.air < now && (b.seasonNumber == null || y.season === b.seasonNumber));
+        const s = media.find((y) => y.id === b.seriesId);
+        if (e && s) setTimeout(() => grab(s, e), 4000);
+      }
+      if (b.name === 'MoviesSearch') for (const id of ids) { const x = media.find((y) => y.id === id); if (x && !x.hasFile && x.match) setTimeout(() => grab(x), 4000); }
       if (b.name === 'EpisodeSearch') for (const id of ids) { const e = episodes.find((y) => y.id === id); const s = e && media.find((y) => y.id === e.seriesId); if (e && s) grab(s, e); }
       if (b.name === 'MissingMoviesSearch') for (const x of media.filter((y) => y.inLibrary && y.monitored && !y.hasFile && !y.digital)) grab(x);
       if (b.name === 'MissingEpisodeSearch') for (const e of episodes.filter((y) => !y.hasFile && y.air < now)) grab(media.find((s) => s.id === e.seriesId)!, e);
       return send({ id: c.id, name: c.name, status: 'queued' }, 201);
+    }
+    const cm = path.match(/^\/command\/(\d+)$/);
+    if (cm) {
+      const c = commands.find((x) => x.id === +cm[1]!);
+      if (!c) return send({ message: 'Not Found' }, 404);
+      const done = Date.now() - c.at > 5000;
+      return send({ id: c.id, name: c.name, status: done ? 'completed' : 'started', result: done ? 'successful' : 'unknown', message: done ? (c.found ? 'Completed' : '0 reports downloaded.') : 'Searching indexers' });
+    }
+    const item = path.match(/^\/(movie|series)\/(\d+)$/);
+    if (item) {
+      const m = media.find((x) => x.inLibrary && x.id === +item[2]!);
+      if (!m) return send({ message: 'Not Found' }, 404);
+      if (req.method === 'DELETE') {
+        // Out of the library (back to a lookup result), as Radarr/Sonarr delete it.
+        m.inLibrary = false;
+        if (q.get('deleteFiles') === 'true') { m.hasFile = false; for (const e of episodes) if (e.seriesId === m.id) e.hasFile = false; }
+        return send({});
+      }
+      if (req.method === 'PUT') {
+        const b = JSON.parse(await body(req));
+        if (typeof b.monitored === 'boolean') m.monitored = b.monitored;
+        if (b.qualityProfileId) m.profile = +b.qualityProfileId;
+        if (Array.isArray(b.seasons)) m.seasonsOff = b.seasons.filter((x: { monitored: boolean }) => !x.monitored).map((x: { seasonNumber: number }) => x.seasonNumber);
+      }
+      return send(kind === 'radarr' ? movieJson(m) : seriesJson(m), req.method === 'PUT' ? 202 : 200);
+    }
+    // Sonarr: a series' episodes and its files on disk (one file per episode here).
+    if (path === '/episode' && req.method === 'GET') {
+      const id = +(q.get('seriesId') ?? 0);
+      return send(episodes.filter((e) => e.seriesId === id).map((e) => ({ id: e.id, seriesId: id, seasonNumber: e.season, episodeNumber: e.episode, title: e.title, hasFile: e.hasFile, episodeFileId: e.hasFile ? 1000 + e.id : 0 })));
+    }
+    if (path === '/episodefile' && req.method === 'GET') {
+      const id = +(q.get('seriesId') ?? 0);
+      return send(episodes.filter((e) => e.seriesId === id && e.hasFile).map((e) => ({ id: 1000 + e.id, seriesId: id, seasonNumber: e.season, relativePath: `Season ${e.season}/${e.title}.mkv`, size: 1.2e9, quality: { quality: { name: 'WEBDL-1080p' } } })));
+    }
+    const ef = path.match(/^\/episodefile\/(\d+)$/);
+    if (ef && req.method === 'DELETE') {
+      const e = episodes.find((x) => 1000 + x.id === +ef[1]!);
+      if (!e) return send({ message: 'Not Found' }, 404);
+      e.hasFile = false;
+      return send({});
+    }
+    if (path === '/queue/details') {
+      const id = +(q.get('movieId') ?? q.get('seriesId') ?? 0);
+      return send((queueRecords() as { movieId?: number; seriesId?: number }[]).filter((r) => (r.movieId ?? r.seriesId) === id));
+    }
+    if (path === '/release' && req.method === 'GET') {
+      const id = +(q.get('movieId') ?? q.get('seriesId') ?? 0);
+      const m = media.find((x) => x.inLibrary && x.id === id);
+      if (!m) return send([]);
+      await new Promise((r) => setTimeout(r, 1500));
+      const base = kind === 'radarr' ? `${m.title.replace(/[^A-Za-z0-9]+/g, '.')}.${m.year}` : `${m.title.replace(/[^A-Za-z0-9]+/g, '.')}.S${String(+(q.get('seasonNumber') ?? 1)).padStart(2, '0')}`;
+      const rel = (n: number, suffix: string, quality: string, size: number, age: number, rejections: string[]) =>
+        ({ guid: `mock-${kind}-${id}-${n}`, indexerId: 1, indexer: 'Mock Indexer', title: `${base}.${suffix}`, size, age, approved: rejections.length === 0, rejections, protocol: 'usenet', quality: { quality: { name: quality } } });
+      return send([
+        rel(1, '1080p.WEB-DL.H264', 'WEBDL-1080p', 2.2e9, 3, []),
+        rel(2, '1080p.BluRay.x264', 'Bluray-1080p', 6.8e9, 40, []),
+        rel(3, '2160p.WEB-DL.HDR', 'WEBDL-2160p', 14.1e9, 2, ['2160p is not wanted in profile']),
+        rel(4, '720p.HDTV', 'HDTV-720p', 0.9e9, 900, ['720p is not wanted in profile', 'Release is older than the maximum age']),
+      ]);
+    }
+    if (path === '/release' && req.method === 'POST') {
+      const b = JSON.parse(await body(req));
+      const g = String(b.guid ?? '').match(/^mock-\w+-(\d+)-(\d+)$/);
+      const m = g && media.find((x) => x.id === +g[1]!);
+      if (!m) return send({ message: 'Release not found' }, 404);
+      const e = kind === 'sonarr' ? episodes.find((y) => y.seriesId === m.id && !y.hasFile && y.air < now) : undefined;
+      if (kind === 'sonarr' && !e) return send({ message: 'Nothing missing' }, 400);
+      grab(m, e);
+      return send({ guid: b.guid, approved: true });
     }
     const dq = path.match(/^\/queue\/(\d+)$/);
     if (dq && req.method === 'DELETE') {

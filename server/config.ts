@@ -23,6 +23,8 @@ export interface StoredConfig {
   startTokens: Record<string, string>;
   /** Phones that want notifications, keyed by device id (Pro: they go through the relay). */
   devices: DeviceRegistration[];
+  /** The automatic cart per phone (autocart.ts). */
+  autocart?: Record<string, import('./autocart.ts').AutoCartDevice>;
 }
 
 export interface NotifyEvents { finished: boolean; failed: boolean; diskFull: boolean; queueEmpty: boolean }
@@ -61,6 +63,7 @@ export async function load(): Promise<StoredConfig> {
     cache.startTokens ??= {};
     cache.servers ??= [];
     cache.devices ??= [];
+    cache.autocart ??= {};
   } catch {
     cache = { token: process.env.MAGNUS_TOKEN || randomBytes(24).toString('base64url'), servers: [], activities: [], startTokens: {}, devices: [] };
     await save();

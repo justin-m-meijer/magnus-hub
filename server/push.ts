@@ -27,7 +27,7 @@ export interface PushResult { ok: boolean; status: number; reason?: string; /** 
 
 /** An ordinary notification: download finished or failed, disk full, saved search hit. */
 export interface AlertPayload {
-  aps: { alert: { title: string; subtitle?: string; body: string }; sound?: string; 'thread-id'?: string; 'interruption-level'?: string; 'filter-criteria'?: string };
+  aps: { alert: { title: string; subtitle?: string; body: string; 'title-loc-key'?: string }; sound?: string; 'thread-id'?: string; 'interruption-level'?: string; 'filter-criteria'?: string };
   [key: string]: unknown;
 }
 
